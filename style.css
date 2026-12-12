@@ -347,6 +347,11 @@ nav {
 .post-body figure img { max-width: 540px; width: 100%; border: 1px solid var(--border); border-radius: 4px; }
 .post-body figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 0.6rem; }
 
+/* Code in hand-written posts */
+.post-body pre { background: var(--tag-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.8rem 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.45; margin: 0 0 1.2rem; }
+.post-body code { font-size: 0.88em; }
+.post-body pre code { font-size: inherit; }
+
 footer {
   border-top: 1px solid var(--border);
   text-align: center;
