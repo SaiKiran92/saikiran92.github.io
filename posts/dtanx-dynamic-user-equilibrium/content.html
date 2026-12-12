@@ -1,0 +1,207 @@
+      <p>Every weekday morning, millions of people make the same two decisions: when to leave home, and which way to go. Leave too early and you sit at your desk before anyone else arrives. Leave too late and you are late. And whatever you choose, thousands of others are choosing at the same time, so the roads you planned on may already be full.</p>
+
+      <p>Traffic engineers call the stable outcome of all these choices a <em>dynamic user equilibrium</em>. <a href="https://github.com/SaiKiran92/DTAnx">DTAnx</a> is a small Python library I wrote to compute one. You give it a road network, how many people want to travel between each origin and destination, and what they consider a good arrival time. It returns when they leave and how they split at every fork in the road.</p>
+
+      <p>This post explains the math behind it, piece by piece, and then runs it on a standard test network.</p>
+
+      <h2 id="the-setup">The Setup</h2>
+
+      <p>Time is split into steps $t = 0, 1, \dots, T-1$. The network is a directed graph whose nodes come in four kinds: <em>origins</em> (where trips start), <em>destinations</em> (where they end), <em>diverges</em> (one road splitting into several) and <em>merges</em> (several roads joining one). A real junction that is both gets split into a merge followed by a diverge.</p>
+
+      <p>Travellers are grouped by destination $d$. From origin $o$, a fixed number $D_{od}$ of them must reach $d$, and they may leave in any of the first $T_m$ steps. That leaves two kinds of choices:</p>
+
+      <ul>
+        <li><b>Departure times:</b> $p_{od}(t)$, the share of the $D_{od}$ travellers who leave in step $t$. For each $(o, d)$ this is a probability distribution over $t < T_m$.</li>
+        <li><b>Splitting rates:</b> $s_{nd}(t, j)$, the share of travellers bound for $d$ who take outgoing road $j$ when they reach diverge $n$ in step $t$. For each $(n, d, t)$ this is a probability distribution over the outgoing roads.</li>
+      </ul>
+
+      <p>Splitting rates describe routes one junction at a time.<span class="sidenote">The alternative is to list every path from each origin to each destination and choose among them. Paths are easier to interpret, but their number grows very fast with network size, while there is only one set of splitting rates per junction.</span> Together, the two sets of shares are all a traveller decides. Stack them into one long vector $x$. The set $K$ of all valid $x$ is a product of probability simplices: every block is non-negative and sums to one.</p>
+
+      <h3>What a trip costs</h3>
+
+      <p>A traveller who leaves at $t$ and arrives at $t_a$ pays</p>
+
+      $$C = \alpha\,(t_a - t) \;+\; \beta\,(t^* - t_a)^+ \;+\; \gamma\,(t_a - t^*)^+$$
+
+      <p>where $t^*$ is the desired arrival time. The first term is the cost of time spent travelling, the second the cost of arriving early and the third the cost of arriving late. Usually $\beta < \alpha < \gamma$: an hour early is annoying, an hour on the road is worse, and an hour late is worse still. This is the classic schedule-delay cost of Vickrey's bottleneck model. A traveller who has not arrived by the end of the horizon pays a large penalty instead.</p>
+
+      <h3>The equilibrium</h3>
+
+      <p>Write $C_{od}(t)$ for the cost experienced by the travellers from $o$ to $d$ who leave in step $t$, and $C_{nd}(t, j)$ for the cost, from that point on, of taking road $j$ at diverge $n$ in step $t$. Each traveller wants the cheapest option, and nobody can change the outcome alone.</p>
+
+      <div class="theorem" data-label="Definition">A choice $x$ is a dynamic user equilibrium if every departure time in use has the lowest cost for its origin and destination, and every road taken out of a diverge has the lowest onward cost:
+      $$p_{od}(t) > 0 \;\Rightarrow\; C_{od}(t) = \min_{s < T_m} C_{od}(s), \qquad s_{nd}(t,j) > 0 \;\Rightarrow\; C_{nd}(t,j) = \min_k C_{nd}(t,k).$$</div>
+
+      <p>In words: nobody can lower their cost by leaving at a different time or by taking a different road at any junction. The hard part is that the costs depend on everyone's choices. To get them, we have to simulate the traffic.</p>
+
+      <h2 id="moving-traffic">Moving the Traffic</h2>
+
+      <p>DTAnx moves vehicles with a <em>cell transmission model</em> (Daganzo, 1994). Each road is cut into cells, each as long as a vehicle travels in one step at free-flow speed. A cell has a capacity $Q$ (the most vehicles that can cross a boundary in one step), a jam occupancy $N$ (the most it can hold) and a backward-wave ratio $w$ (how fast a queue grows backwards, relative to free-flow speed).</p>
+
+      <h3>Within a road</h3>
+
+      <p>If $n_i(t)$ vehicles sit in cell $i$, the flow into the next cell is the smallest of what cell $i$ can send, what cell $i+1$ can receive and the capacity:</p>
+
+      $$y_i(t) = \min\Big\{\, n_i(t),\;\; w\,\big(N - n_{i+1}(t)\big),\;\; Q \,\Big\}$$
+
+      <p>and occupancies update by conservation:</p>
+
+      $$n_i(t+1) = n_i(t) + y_{i-1}(t) - y_i(t).$$
+
+      <p>That is all it takes to produce queues. When a downstream cell fills up, it receives less, so the cell behind it sends less and starts filling too, and the queue spreads backwards.</p>
+
+      <h3>At junctions</h3>
+
+      <p>At a merge, if the incoming roads together want to send more than the outgoing road can receive, the space is shared in proportion to the incoming roads' capacities. A road that wants less than its share gets what it wants, and the leftover is shared among the rest.</p>
+
+      <p>At a diverge, vehicles are split by the splitting rates. If one of the outgoing roads cannot take its share, the vehicles headed elsewhere have to wait as well: the vehicle at the front of the queue blocks everyone behind it.</p>
+
+      <h3>First in, first out</h3>
+
+      <p>That last rule is a special case of the property that makes DTAnx different from a plain cell transmission model: vehicles leave every road in the order they entered it. The aggregate equations above only count vehicles. They don't say <em>which</em> vehicles move, and the obvious shortcut, moving each destination's vehicles in proportion to their share of the cell, lets vehicles overtake a queue.<span class="sidenote">For example, vehicles bound for an empty road could slip past vehicles stuck behind a full one. Real traffic on a single-lane approach can't do that, and it distorts the travel times that the equilibrium depends on.</span></p>
+
+      <p>DTAnx tracks <em>cohorts</em> instead, following Carey, Bar-Gera, Watling and Balijepalli (2014). A cohort is the group of vehicles that entered a road in the same step, and it keeps its destination mix all the way along the road. When $y_i(t)$ vehicles leave a cell, they are taken from the oldest cohorts first. So two quantities come out of the loading: the occupancies, and for every cohort the times at which its vehicles leave each road.</p>
+
+      <h2 id="costs">Working Out the Costs</h2>
+
+      <p>The forward pass tells us where everyone went. The costs come from a second pass that runs backwards in time.</p>
+
+      <p>Think about the vehicles that enter road $\ell$ in step $t$. FIFO tells us when they leave: some fraction $\phi_{t,e}$ of them leave in step $e$, over a short range of exit times. Each of them pays $\alpha$ per step on the road, and then whatever it costs to finish the trip from the road's downstream node at time $e$:</p>
+
+      $$C_\ell(t) = \sum_{e} \phi_{t,e}\,\Big[\alpha\,(e - t) + C_{\text{node}}(e)\Big].$$
+
+      <p>The node costs close the recursion:</p>
+
+      <ul>
+        <li>at a <b>destination</b>, the node cost is the schedule-delay cost of arriving at $e$, $\beta(t^* - e)^+ + \gamma(e - t^*)^+$;</li>
+        <li>at a <b>merge</b>, it is the cost of entering the single outgoing road;</li>
+        <li>at a <b>diverge</b>, it is the average over the outgoing roads, weighted by the splitting rates: $C_{\text{node}}(e) = \sum_j s_{nd}(e, j)\, C_{\ell_j}(e)$.</li>
+      </ul>
+
+      <p>Since every cost depends only on costs at later times, one sweep from $T-1$ back to $0$ fills them all in. This is dynamic programming over the network. The cost of leaving origin $o$ at $t$ is the cost of entering its first road at $t$, and $C_{nd}(t, j)$ is the cost of entering road $j$ at $t$. Each is computed separately for every destination.</p>
+
+      <h2 id="equilibrium">Finding the Equilibrium</h2>
+
+      <h3>A variational inequality</h3>
+
+      <p>Let $C(x)$ be the vector of all these costs, laid out like $x$. The equilibrium conditions can be packed into one statement:</p>
+
+      $$\text{find } x^* \in K \text{ such that } \big\langle C(x^*),\; x - x^* \big\rangle \;\ge\; 0 \quad \text{for all } x \in K.$$
+
+      <p>This is a <em>variational inequality</em>. To see why it matches the definition, take a single simplex block and move a little share from an option $a$ to an option $b$. The inner product changes by $C_b - C_a$. That is non-negative for every possible move only if every option in use is the cheapest.</p>
+
+      <p>The same condition has a fixed-point form, which is what the algorithm uses. For any step size $\eta > 0$,</p>
+
+      $$x^* \text{ is an equilibrium} \iff x^* = P_K\big(x^* - \eta\, C(x^*)\big),$$
+
+      <p>where $P_K$ is the Euclidean projection onto $K$, the closest point of $K$.</p>
+
+      <h3>The projection method</h3>
+
+      <p>DTAnx turns the fixed point into an iteration:</p>
+
+      $$x^{k+1} = P_K\big(x^k - \eta_k\, C(x^k)\big).$$
+
+      <p>Each iteration simulates the traffic once (forward pass), computes the costs (backward pass) and updates every departure-time and splitting-rate distribution.</p>
+
+      <p>Because $K$ is a product of simplices, the projection splits into one small projection per block, and projecting onto a simplex has a closed form.<span class="sidenote">Sort the entries of $v$ in decreasing order, $u_1 \ge u_2 \ge \dots$, find the largest $k$ with $u_k > \frac{1}{k}\big(\sum_{i \le k} u_i - 1\big)$, and set $\theta$ to that right-hand side. It takes $O(n \log n)$ operations (see Condat, 2016), and DTAnx applies it to all blocks at once.</span> For a vector $v$ it is</p>
+
+      $$P(v)_i = \max(v_i - \theta,\; 0),$$
+
+      <p>where the threshold $\theta$ is chosen so that the result sums to one. Writing $\theta = -\eta\lambda$, the update for each option becomes</p>
+
+      $$x_i^{k+1} = \max\Big(x_i^k + \eta\,\big(\lambda - C_i\big),\; 0\Big).$$
+
+      <p>This reads naturally. $\lambda$ acts as a reference cost: options cheaper than $\lambda$ gain share in proportion to how much cheaper they are, options dearer than $\lambda$ lose share, and an option whose share would go negative is dropped. At an equilibrium every option in use costs exactly $\lambda$, and nothing moves.</p>
+
+      <h3>Does it converge?</h3>
+
+      <p>Not necessarily, and it's worth being clear about this. The projection method is guaranteed to converge when $C$ is <em>strongly monotone</em> and Lipschitz and the step size is small enough. A cost map computed by simulating queues has no reason to be monotone, and in discrete time it is not even continuous: a vehicle that moves one step earlier can join a different cohort and see a completely different queue. Even for monotone maps, a fixed step can cycle forever.<span class="sidenote">Take $C(x) = (x_2, -x_1)$ on the square $[-1,1]^2$. It is monotone, and its only equilibrium is $x^* = 0$. But $\lVert x - \eta C(x) \rVert^2 = (1 + \eta^2)\lVert x \rVert^2$, so inside the square every step moves the iterate further from the equilibrium, whatever the step size, until it reaches the boundary and circles there.</span></p>
+
+      <p>So DTAnx doesn't assume convergence. It measures how far the current choices are from an equilibrium with the <em>relative gap</em>: the expected cost under the current choices minus the cheapest available cost, as a fraction of the cheapest. For departure times, averaged over origin-destination pairs:</p>
+
+      $$\text{gap} = \operatorname{mean}_{o,d}\; \frac{\sum_t p_{od}(t)\,C_{od}(t) - \min_t C_{od}(t)}{\min_t C_{od}(t)}.$$
+
+      <p>The gap is zero exactly at an equilibrium, and the splitting-rate gap is defined the same way.</p>
+
+      <h2 id="nguyen-example">An Example: The Nguyen Network</h2>
+
+      <p>The Nguyen network is a standard test case for traffic assignment. DTAnx ships it, already split into origins, destinations, diverges and merges:</p>
+
+      <figure>
+        <img src="fig1.png" alt="The Nguyen network as DTAnx builds it, with two origins and two destinations">
+        <figcaption>Figure 1: The Nguyen network in DTAnx. Numbers on the roads are their lengths in cells.</figcaption>
+      </figure>
+
+      <p>Every cell has capacity $Q = 72$ vehicles per step, jam occupancy $N = 240$ and $w = 0.8$. Each origin sends 1,800 travellers to each destination, so 7,200 trips in all. The horizon is $T = 132$ steps, travellers may leave in the first $T_m = 80$, and they all want to arrive at $t^* = 60$, with $\alpha = 1$, $\beta = 0.5$ and $\gamma = 2$. Running it takes a few lines:</p>
+
+      <pre><code>import numpy as np
+from dtanx import Controller, FIFO_MODELS
+from dtanx.networks import nguyen
+
+np.random.seed(0)                      # random initial choices, reproducible
+link_info, T, Tm, demands, cost_params = nguyen(d_level=1800)
+controller = Controller(link_info, T, Tm, FIFO_MODELS, demands, cost_params)
+controller.calc_DUE(niter=400, learning_rate=lambda k: 1e-3 / (1 + k / 50),
+                    solver='projection')</code></pre>
+
+      <p>Each iteration took about 0.3 seconds on my machine. The <code>solver='projection'</code> option uses the closed-form simplex projection described above.</p>
+
+      <h3>Queues</h3>
+
+      <p>Here is the traffic along one route from origin 2 to destination A, as a space-time picture of how full each cell is:</p>
+
+      <figure>
+        <img src="fig2.png" alt="Occupancy of each cell along the route from origin 2 to destination A over time">
+        <figcaption>Figure 2: Occupancy of the cells on the route 2 → 4 → 7 → 10 → 17 → A, relative to jam occupancy. Each row is a cell.</figcaption>
+      </figure>
+
+      <p>The merge at node 7 is the bottleneck: road 7 → 10 runs at capacity (about 30% of jam occupancy) from step 5 to step 77, and a dense queue builds up behind it on road 4 → 7 and spills back to road 2 → 4. Downstream of the bottleneck traffic flows freely.</p>
+
+      <h3>Departure times</h3>
+
+      <p>The next figure shows the departures, and the cost of leaving in each step, at the iterate with the lowest gap in this run (iteration 147, departure-time gap 0.06):</p>
+
+      <figure>
+        <img src="fig3.png" alt="Number of departures and cost of departing at each time step for two origin-destination pairs">
+        <figcaption>Figure 3: Departures (bars) and the cost of departing in each step (line) for two origin-destination pairs.</figcaption>
+      </figure>
+
+      <p>On the right is the picture the definition asks for, mostly. From origin 1 to destination B, about three quarters of the travellers leave between steps 4 and 28, and over that window the cost of leaving is nearly flat, between 31 and 33. Outside it the cost climbs. But a few hundred travellers still leave between steps 29 and 36, where the cost has already risen to between 36 and 53. They are a large part of the gap that remains.</p>
+
+      <p>On the left, most travellers from origin 2 leave in the very first step.<span class="sidenote">This is a feature of discrete time. Everyone who leaves in step 0 forms one cohort, and the cohort's cost is the average over its members: some get through the origin queue quickly and some slowly. A traveller who leaves one step later has to wait behind all of them, which is why the cost jumps at $t = 1$.</span> They wait in the queue at the origin, and the queue releases them at the rate the bottleneck allows. Everyone else from origin 2 leaves between steps 51 and 72. To destination A, those departures cost between 58 and 62, and the cohort at $t = 0$ pays 60.6, so the two groups are close to even.</p>
+
+      <h3>Convergence</h3>
+
+      <p>Finally, the departure-time gap over 400 iterations, for three fixed step sizes and one that shrinks over time:</p>
+
+      <figure>
+        <img src="fig4.png" alt="Departure-time relative gap against iteration for four step-size choices">
+        <figcaption>Figure 4: Departure-time relative gap (log scale). All four runs start from the same random choices.</figcaption>
+      </figure>
+
+      <p>All four runs bring the gap down from 2.8 quickly, but none of them drives it to zero:</p>
+
+      <ul>
+        <li><b>$\eta = 10^{-4}$:</b> smooth but slow; the gap first drops below 0.2 at iteration 279.</li>
+        <li><b>$\eta = 10^{-3}$:</b> below 0.2 by iteration 37, about five times lower than $10^{-4}$ at iteration 40, but after that it swings between 0.08 and 1.0.</li>
+        <li><b>$\eta = 3 \times 10^{-3}$:</b> cycles between roughly 0.26 and 1.4 and never settles.</li>
+        <li><b>$\eta_k = 10^{-3}/(1 + k/50)$:</b> the best of the four, down to 0.06 at iteration 147, but it still wanders between 0.06 and 0.4.</li>
+      </ul>
+
+      <p>The splitting rates are much better behaved. Their gap falls from 8.3 to about 0.01 within 50 iterations in every run and stays near there, so travellers' routes settle much faster than their departure times.</p>
+
+      <h2 id="final-note">Final Note</h2>
+
+      <p>On this example, the method gets close to an equilibrium quickly, at best to within about 6% of the cheapest cost on average, but it does not settle there. That fits the theory above: nothing guarantees that a fixed-step projection method converges on a cost map produced by a queueing simulation, and here a step large enough to make fast progress is also large enough to cycle. In practice I treat the gap as the thing to watch, and keep the iterate where it is lowest.</p>
+
+      <p>Smoother updates (such as the extragradient method), step sizes that adapt to the gap, and continuous-time loading models that make the cost map better behaved are natural next steps. The code, tests and an example notebook are on <a href="https://github.com/SaiKiran92/DTAnx">GitHub</a>.</p>
+
+      <h3>References</h3>
+
+      <ol>
+        <li>Daganzo, C. F. (1994). The cell transmission model: A dynamic representation of highway traffic consistent with the hydrodynamic theory. <i>Transportation Research Part B</i>, 28(4), 269–287.</li>
+        <li>Carey, M., Bar-Gera, H., Watling, D., &amp; Balijepalli, C. (2014). Implementing first-in–first-out in the cell transmission model for networks. <i>Transportation Research Part B</i>, 65, 105–118.</li>
+        <li>Vickrey, W. S. (1969). Congestion theory and transport investment. <i>The American Economic Review</i>, 59(2), 251–260.</li>
+        <li>Condat, L. (2016). Fast projection onto the simplex and the ℓ1 ball. <i>Mathematical Programming</i>, 158, 575–585.</li>
+      </ol>

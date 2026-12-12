@@ -1,0 +1,19 @@
+title: "When Should You Leave? Dynamic Traffic Equilibrium with DTAnx"
+date: "12 Dec 2026"
+date_iso: "2026-12-12"
+description: "The math behind DTAnx, a Python library that computes a dynamic user equilibrium in departure times and routes with a first-in-first-out cell transmission model, run on the Nguyen network."
+summary: "How DTAnx computes when travellers leave and which way they go: a cell transmission model that keeps first-in-first-out order, costs computed backwards in time, and a projection method, run on the Nguyen network."
+tags:
+  - traffic
+  - dynamic traffic assignment
+  - cell transmission model
+  - variational inequalities
+  - python
+toc:
+  - {id: the-setup, label: "The Setup"}
+  - {id: moving-traffic, label: "Moving the Traffic"}
+  - {id: costs, label: "Working Out the Costs"}
+  - {id: equilibrium, label: "Finding the Equilibrium"}
+  - {id: nguyen-example, label: "An Example: The Nguyen Network"}
+  - {id: final-note, label: "Final Note"}
+search_content: "DTAnx is a Python library that computes a dynamic user equilibrium for a road network: when travellers leave and how they split at each junction. Travellers pay for travel time plus a schedule-delay cost for arriving early or late, as in Vickrey's bottleneck model. Traffic is moved with a cell transmission model (Daganzo) that keeps first-in-first-out order by tracking cohorts of vehicles (Carey, Bar-Gera, Watling and Balijepalli). Costs are computed by a backward pass in time, like dynamic programming. The equilibrium is a variational inequality over a product of probability simplices, solved with the projection method using the closed-form projection onto the simplex. Convergence is not guaranteed because the cost map is neither monotone nor continuous, so progress is measured with the relative gap. On the Nguyen network the departure-time gap falls from 2.8 to about 0.06 at best, but fixed step sizes cycle; splitting rates settle within 50 iterations."
