@@ -6,6 +6,7 @@ from jinja2 import Environment, FileSystemLoader
 
 SITE_ROOT = os.path.dirname(os.path.abspath(__file__))
 env = Environment(loader=FileSystemLoader(os.path.join(SITE_ROOT, "templates")), autoescape=False)
+env.globals["year"] = datetime.now().year
 
 def compute_reading_time(html):
     # Strip HTML tags, keeping all text content (including math notation)
@@ -60,8 +61,8 @@ def build_index_json(posts):
         json.dump(data, f, indent=2, ensure_ascii=False)
     print("  Built: index.json")
 
-def build_page(template_name, output_name):
-    html = env.get_template(template_name).render(depth="")
+def build_page(template_name, output_name, **context):
+    html = env.get_template(template_name).render(depth="", **context)
     with open(os.path.join(SITE_ROOT, output_name), "w", encoding="utf-8") as f:
         f.write(html)
     print(f"  Built: {output_name}")
@@ -72,7 +73,7 @@ if __name__ == "__main__":
     build_posts(posts)
     build_posts_list(posts)
     build_index_json(posts)
-    build_page("index_page.html", "index.html")
+    build_page("index_page.html", "index.html", recent_posts=list(reversed(posts))[:3])
     if os.path.exists(os.path.join(SITE_ROOT, "templates", "projects_page.html")):
         build_page("projects_page.html", "projects.html")
     print("Done.")

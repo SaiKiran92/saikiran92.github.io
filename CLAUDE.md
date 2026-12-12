@@ -75,6 +75,16 @@ git push origin main
 2. Run `python3 build.py` to generate `posts/<slug>/index.html`, update `posts.html`, and update `index.json`
 3. Commit both source and generated files
 
+### Updating the CV
+
+The CV source is `cv/sai_kiran_cv.tex` (keep it free of `%` comments). After editing it, compile and copy the PDF to the site root, which is what the homepage links to:
+
+```bash
+cd cv && pdflatex sai_kiran_cv.tex && pdflatex sai_kiran_cv.tex && cp sai_kiran_cv.pdf ../sai_kiran_cv.pdf
+```
+
+Build files in `cv/` (including the PDF there) are git-ignored; commit the `.tex` and the root `sai_kiran_cv.pdf`.
+
 ## Key Decisions
 
 - **Moved away from Hugo** (a static site generator) to a lightweight Jinja2 build script for simplicity and direct control, while still committing generated HTML so GitHub Pages needs no build step.

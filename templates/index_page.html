@@ -2,6 +2,10 @@
 
 {% block title %}Sai Kiran Mayakuntla{% endblock %}
 
+{% block meta %}
+  <meta name="description" content="Sai Kiran Mayakuntla: VP, IED QR Counterparty Risk Strats at Morgan Stanley, Mumbai. Writing on stochastic calculus, derivative pricing and risk." />
+{% endblock %}
+
 {% block extra_style %}
   <style>
     .hero {
@@ -86,6 +90,19 @@
     .entry-role { font-weight: 600; }
     .entry-org { color: var(--muted); font-size: 0.82rem; margin-top: 0.1rem; }
     .entry-desc { font-size: 0.82rem; margin-top: 0.3rem; }
+    .recent { list-style: none; }
+    .recent li {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 0 1.2rem;
+      padding: 0.45rem 0;
+      font-size: 0.88rem;
+      align-items: baseline;
+    }
+    .recent a { color: var(--fg); text-decoration: none; }
+    .recent a:hover { color: var(--accent); }
+    .see-all { display: inline-block; margin-top: 0.6rem; font-size: 0.82rem; color: var(--accent); text-decoration: none; }
+    .see-all:hover { text-decoration: underline; }
 
     .skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
     .skill-tag {
@@ -98,7 +115,7 @@
     }
 
     @media (max-width: 500px) {
-      .entry { grid-template-columns: 1fr; gap: 0.1rem; }
+      .entry, .recent li { grid-template-columns: 1fr; gap: 0.1rem; }
     }
   </style>
 {% endblock %}
@@ -106,7 +123,7 @@
 {% block content %}
   <div class="hero">
     <div class="hero-name">Sai Kiran Mayakuntla</div>
-    <div class="hero-role">Quantitative Analyst &middot; Model Risk Management &middot; Wells Fargo</div>
+    <div class="hero-role">VP &middot; IED QR Counterparty Risk Strats &middot; Morgan Stanley, Mumbai</div>
     <div class="hero-bio">
       <p>I write about quantitative finance from a risk management perspective.</p>
     </div>
@@ -134,27 +151,49 @@
       <div class="cv-heading">Experience</div>
       <ul class="entries">
         <li class="entry">
-          <span class="entry-period">2025 – present</span>
+          <span class="entry-period">2026 – present</span>
           <div>
-            <div class="entry-role">Assistant Vice President</div>
-            <div class="entry-org">Wells Fargo, Hyderabad</div>
-            <div class="entry-desc">Model Risk Management – Counterparty Risk</div>
+            <div class="entry-role">VP</div>
+            <div class="entry-org">Morgan Stanley, Mumbai</div>
+            <div class="entry-desc">IED QR Counterparty Risk Strats</div>
           </div>
         </li>
         <li class="entry">
-          <span class="entry-period">2022 – 2025</span>
+          <span class="entry-period">2025 – 2026</span>
+          <div>
+            <div class="entry-role">Quantitative Analytics Specialist (AVP)</div>
+            <div class="entry-org">Wells Fargo, Hyderabad</div>
+            <div class="entry-desc">Model Risk Management &ndash; Counterparty Credit Risk</div>
+          </div>
+        </li>
+        <li class="entry">
+          <span class="entry-period">2022 – 2024</span>
           <div>
             <div class="entry-role">Assistant Manager</div>
             <div class="entry-org">Barclays, Noida</div>
-            <div class="entry-desc">Model Risk Management – Traded Risk (Market &amp; Counterparty Risk)</div>
+            <div class="entry-desc">Model Risk Management &ndash; Traded Risk (Market &amp; Counterparty Risk)</div>
           </div>
         </li>
         <li class="entry">
           <span class="entry-period">2021 – 2022</span>
           <div>
-            <div class="entry-role">Postdoctoral Fellow</div>
+            <div class="entry-role">Postdoctoral Researcher</div>
             <div class="entry-org">Universidad de Chile, Santiago</div>
             <div class="entry-desc">Transportation Networks Analysis</div>
+          </div>
+        </li>
+        <li class="entry">
+          <span class="entry-period">2020 – 2021</span>
+          <div>
+            <div class="entry-role">Technical Consultant</div>
+            <div class="entry-org">Fluentem India, Bengaluru</div>
+          </div>
+        </li>
+        <li class="entry">
+          <span class="entry-period">2019 – 2020</span>
+          <div>
+            <div class="entry-role">Senior Research Fellow</div>
+            <div class="entry-org">Indian Institute of Science, Bengaluru</div>
           </div>
         </li>
       </ul>
@@ -166,7 +205,7 @@
         <li class="entry">
           <span class="entry-period">2013 – 2019</span>
           <div>
-            <div class="entry-role">PhD + M.Sc., Civil Engineering</div>
+            <div class="entry-role">PhD + M.Sc. (Engg), Civil Engineering</div>
             <div class="entry-org">Indian Institute of Science, Bengaluru</div>
           </div>
         </li>
@@ -183,14 +222,34 @@
     <div class="cv-section">
       <div class="cv-heading">Skills</div>
       <div class="skill-tags">
-        <span class="skill-tag">Stochastic calculus</span>
+        <span class="skill-tag">Counterparty credit risk</span>
+        <span class="skill-tag">XVA &amp; PFE</span>
+        <span class="skill-tag">Market risk</span>
         <span class="skill-tag">Derivative pricing</span>
+        <span class="skill-tag">Stochastic calculus</span>
         <span class="skill-tag">Model risk</span>
         <span class="skill-tag">Basel III</span>
         <span class="skill-tag">FRTB</span>
         <span class="skill-tag">SR 11-7</span>
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">Julia</span>
       </div>
     </div>
+
+    {% if recent_posts %}
+    <div class="cv-section">
+      <div class="cv-heading">Recent writing</div>
+      <ul class="recent">
+        {% for post in recent_posts %}
+        <li>
+          <span class="entry-period">{{ post.date }}</span>
+          <a href="{{ post.permalink }}">{{ post.title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      <a class="see-all" href="/posts.html">All posts &rarr;</a>
+    </div>
+    {% endif %}
 
   </div>
 {% endblock %}

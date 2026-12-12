@@ -1,0 +1,134 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{enumitem}
+\usepackage[pdftex,colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.530in}
+\addtolength{\evensidemargin}{-0.375in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.45in}
+\addtolength{\textheight}{1in}
+
+\urlstyle{rm}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-6pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule\vspace{-4pt}]
+
+\newcommand{\subsectionlabel}[1]{\vspace{10pt}\noindent{\normalsize\textsc{#1}}\par\vspace{4pt}}
+
+\newcommand{\jobentry}[4]{\vspace{6pt}\noindent\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}l}
+    \textbf{#1} & #2 \\
+    \textit{#3} & \textit{#4} \\
+  \end{tabular*}\par
+}
+
+\newcommand{\eduentry}[5]{\vspace{4pt}\noindent\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}l}
+    \textbf{#1} & #2 \\
+    \textit{#3} & \textit{#4} \\
+  \end{tabular*}\par
+  \ifx&#5&\else
+    \vspace{1pt}\noindent\hspace{4pt}\textit{Thesis:} #5\par
+  \fi
+  \vspace{2pt}
+}
+
+\begin{document}
+
+\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}l}
+  \textbf{{\LARGE Sai Kiran Mayakuntla}} & Email: \href{mailto:mayakuntlasaikiran@gmail.com}{mayakuntlasaikiran@gmail.com}\\
+  Vice President                          & Mobile: +91 70131 98747\\
+  Morgan Stanley                          & LinkedIn: \href{https://linkedin.com/in/saikiranm92}{linkedin.com/in/saikiranm92}\\
+  Mumbai, Maharashtra, India              & GitHub: \href{https://github.com/SaiKiran92}{github.com/SaiKiran92}\\
+                                          & Blog: \href{https://saikiran92.github.io}{saikiran92.github.io}\\
+\end{tabular*}
+
+\section{Education}
+
+\eduentry{PhD + M.Sc. (Engg)}{Aug 2013 -- Jul 2019}
+  {Indian Institute of Science (IISc) -- Dept. of Civil Engineering; GPA: 6.4/8.0}{Bengaluru, India}
+  {Macroscopic modelling of heterogeneous, disordered road traffic flow}
+\noindent\hspace{4pt}(Degree awarded in June 2020.)\par
+\eduentry{B.Tech.}{Aug 2009 -- Apr 2013}
+  {JNTUA -- Dept. of Civil Engineering; Overall score: 75\%}{Anantapur, India}
+  {}
+
+\section{Skills}
+
+\begin{itemize}[leftmargin=*, label={}, itemsep=0pt]
+  \item \textbf{Finance:} Derivative pricing, interest rate model frameworks, counterparty credit risk, market risk and model risk management.
+  \item \textbf{Mathematics:} Stochastic calculus, probability theory, statistics, time series analysis, optimization techniques and game theory.
+  \item \textbf{Programming:} Python, Julia, C++ (basic); familiarity with object-oriented and functional programming concepts.
+\end{itemize}
+
+\section{Experience}
+
+\subsectionlabel{Finance}
+
+\jobentry{Vice President}{Morgan Stanley, Mumbai, India}
+  {IED QR Counterparty Risk Strats}{Sep 2026 -- Present}
+
+\jobentry{Quantitative Analytics Specialist (AVP)}{Wells Fargo ISPL, Hyderabad, India}
+  {Validation of Counterparty Credit Risk (CCR) and Pricing models}{Jan 2025 -- Aug 2026}
+\begin{itemize}[leftmargin=*, itemsep=0pt]
+  \item Performed an end-to-end validation of a Bermudan callable bond pricing model.
+  \item Performed model risk assessment of Credit/Debit Valuation Adjustment (XVA) and Potential Future Exposure (PFE) models, covering conceptual soundness, performance testing, implementation accuracy, and regulatory compliance.
+  \item Conducted independent testing (benchmarking, sensitivity analysis, convergence tests, etc.) using Python and Excel VBA.
+  \item Contributed to the team wiki documentation on the use of internal quantitative libraries.
+  \item Coordinated with stakeholders across teams to drive project execution and meet deadlines.
+  \item Worked on multiple projects spanning different stages of the model lifecycle, from initial validation to periodic and focused reviews.
+\end{itemize}
+
+\jobentry{Traded Models Validation AM}{Barclays GSCPL, Noida, India}
+  {Validation of Market Risk and CCR models}{Nov 2022 -- Dec 2024}
+\begin{itemize}[leftmargin=*, itemsep=0pt]
+  \item Performed in-depth methodological reviews, input data quality assessments, and regulatory compliance checks for multiple CCR and Market Risk models as part of the Traded Model Risk team.
+  \item Conducted initial validation of an Agency Mortgage-Backed Securities (MBS) exposure calculation model feeding into the CCR engine, and validated changes to the VaR model.
+  \item Assessed model performance with independent benchmark testing and outcomes analysis using Python.
+\end{itemize}
+
+\subsectionlabel{Research \& Consulting}
+
+\jobentry{Postdoctoral Researcher}{Universidad de Chile, Santiago, Chile}
+  {Problems in transportation networks analysis}{Apr 2021 -- Oct 2022}
+\begin{itemize}[leftmargin=*, itemsep=0pt]
+  \item Developed route choice models in transportation networks based on game-theoretic principles, specifically Nash equilibrium.
+  \item Developed a Julia codebase to simulate city-level road traffic networks and implement custom optimization algorithms.
+\end{itemize}
+
+\jobentry{Technical Consultant}{Fluentem India Inc., Bengaluru}
+  {Development of micro-simulation software for Indian road traffic}{Dec 2020 -- Mar 2021}
+\begin{itemize}[leftmargin=*, itemsep=0pt]
+  \item Advised on and contributed to the development of micro-simulation software for Indian road traffic using Julia.
+  \item Researched various aspects relevant to its development and illustrated ideas using Julia.
+\end{itemize}
+
+\section{Achievements}
+
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item Senior Research Fellowship at the Indian Institute of Science, Bengaluru (Oct 2019 -- Feb 2020), to study the impact of utility restoration works on Bengaluru city road traffic using simulation techniques.
+  \item Successfully cleared Part 1 of the Financial Risk Manager (FRM) exam, administered by GARP, achieving top quartile scores across all four subject areas.
+  \item Authored 8 peer-reviewed research papers in Transportation Engineering, published in leading international journals such as \textit{Transportation Research Part D} and \textit{Journal of Transportation Engineering, Part A}.
+  \item Secured All India Rank 118 in the Graduate Aptitude Test in Engineering (GATE) for Civil Engineering, 2012.
+\end{itemize}
+
+\section{Other Interests}
+
+\begin{itemize}[leftmargin=*, itemsep=0pt]
+  \item Regularly publish articles on financial mathematics and selected Jane Street puzzles on \href{https://saikiran92.github.io}{my personal blog}.
+\end{itemize}
+
+\end{document}
