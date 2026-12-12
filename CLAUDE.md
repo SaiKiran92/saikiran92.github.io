@@ -4,30 +4,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About This Project
 
-Personal portfolio website for Sai Kiran, hosted on GitHub Pages at `saikiran92.github.io`. Pages are generated from Jinja2 templates by a small Python build script (`build.py`) and the **generated output is committed to `main`** — GitHub Pages just serves the static files directly, no CI build step involved.
+Personal portfolio website for Sai Kiran, hosted on GitHub Pages at `saikiran92.github.io`. Pages are generated from Jinja2 templates by a small Python build script (`build.py`). The generated HTML is **not** committed: on every push to `main`, the GitHub Actions workflow `.github/workflows/pages.yml` runs `build.py` and deploys the result to GitHub Pages (the repository's Pages source must be set to "GitHub Actions"). Pull requests run the same build as a check, without deploying.
 
 ## Development Workflow
 
 1. Edit source files: templates in `templates/`, or a post's `content.html` / `meta.yaml` under `posts/<slug>/`.
-2. Regenerate the site:
+2. To preview locally, install the dependencies once and build:
 
 ```bash
+pip install -r requirements.txt
 python3 build.py
 ```
 
-3. Preview with any static file server if needed:
+3. Serve the result with any static file server:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-4. Commit **both** the source files and the regenerated output, then push to deploy:
+4. Commit only the source files and push to `main` (or merge a pull request); the workflow builds and deploys the site.
 
-```bash
-git push origin main
-```
-
-**Never hand-edit a generated file** (`index.html`, `posts.html`, `projects.html`, `index.json`, or any `posts/<slug>/index.html`) — the next `build.py` run will silently overwrite it. Edit the corresponding template or source file instead. This has caused real regressions before (e.g. an Experience section edit made directly to `index.html` was wiped out by the next build because the template in `templates/index_page.html` wasn't updated).
+Generated files (`index.html`, `posts.html`, `projects.html`, `index.json`, and every `posts/<slug>/index.html`) are git-ignored. Never edit them by hand: edit the corresponding template or source file instead.
 
 ## Architecture
 
@@ -53,7 +50,7 @@ git push origin main
 - **`meta.yaml`** — title, dates, description/summary, tags, `toc` (list of `{id, label}` entries rendered as the Contents sidebar — only include entries for headings that should appear there), and `search_content` for Fuse.js
 - **`content.html`** — the post body. `<h2>` = top-level section, add a matching `toc` entry. `<h3>` = sub-subheading (e.g. numbered steps within a section) — do **not** add these to `toc`.
 
-### Generated output (commit but don't hand-edit)
+### Generated output (git-ignored, built in CI)
 
 - `index.html`, `posts.html`, `projects.html`, `index.json`, `posts/<slug>/index.html`
 
@@ -72,8 +69,8 @@ git push origin main
 ### Adding a blog post
 
 1. Create `posts/<slug>/meta.yaml` and `posts/<slug>/content.html`
-2. Run `python3 build.py` to generate `posts/<slug>/index.html`, update `posts.html`, and update `index.json`
-3. Commit both source and generated files
+2. Optionally run `python3 build.py` to preview it locally
+3. Commit the source files; the workflow builds `posts/<slug>/index.html`, `posts.html` and `index.json` on deploy
 
 ### Updating the CV
 
@@ -87,5 +84,6 @@ Build files in `cv/` (including the PDF there) are git-ignored; commit the `.tex
 
 ## Key Decisions
 
-- **Moved away from Hugo** (a static site generator) to a lightweight Jinja2 build script for simplicity and direct control, while still committing generated HTML so GitHub Pages needs no build step.
+- **Moved away from Hugo** (a static site generator) to a lightweight Jinja2 build script for simplicity and direct control.
+- **Build in GitHub Actions** rather than committing generated HTML, so changes touch only source files.
 - **Search integrated into posts page** — no separate search page; Fuse.js filters the visible post list inline.
