@@ -54,14 +54,9 @@ document.getElementById('theme-toggle').addEventListener('click', function () {
         navigator.share({ title: document.title, url: pageUrl });
       } else {
         navigator.clipboard.writeText(pageUrl).then(function () {
-          copyBtn.title = 'Copied!';
-          copyBtn.style.color = 'var(--accent)';
-          copyBtn.style.borderColor = 'var(--accent)';
-          setTimeout(function () {
-            copyBtn.title = 'Copy link';
-            copyBtn.style.color = '';
-            copyBtn.style.borderColor = '';
-          }, 2000);
+          var label = copyBtn.textContent;
+          copyBtn.textContent = 'link copied';
+          setTimeout(function () { copyBtn.textContent = label; }, 2000);
         });
       }
     });
@@ -81,6 +76,65 @@ if (tocToggle && tocPanel) {
   });
   document.addEventListener('click', function () { tocPanel.classList.remove('open'); });
 }
+
+// Contents: highlight the section being read
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.toc-sidebar a, .toc-mobile-panel a'));
+  var heads = [];
+  links.forEach(function (a) {
+    var h = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+    if (h && heads.indexOf(h) < 0) heads.push(h);
+  });
+  if (!heads.length) return;
+  heads.sort(function (a, b) {
+    return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+  });
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var current = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top <= 120) current = heads[i]; else break;
+    }
+    links.forEach(function (a) {
+      a.classList.toggle('active', !!current && a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+}());
+
+// Link beside each section heading that has an id
+document.querySelectorAll('.post-body h2[id], .post-body h3[id]').forEach(function (h) {
+  var a = document.createElement('a');
+  a.className = 'heading-anchor';
+  a.href = '#' + h.id;
+  a.textContent = '#';
+  a.setAttribute('aria-label', 'Link to this section');
+  h.appendChild(a);
+});
+
+// Margin notes: number each <span class="sidenote"> and add a tap target for narrow screens
+document.querySelectorAll('.post-body .sidenote').forEach(function (note, i) {
+  var n = String(i + 1);
+  var num = document.createElement('span');
+  num.className = 'sidenote-num';
+  num.textContent = n;
+  note.insertBefore(num, note.firstChild);
+  var ref = document.createElement('button');
+  ref.type = 'button';
+  ref.className = 'sidenote-ref';
+  ref.textContent = n;
+  ref.setAttribute('aria-label', 'Note ' + n);
+  ref.setAttribute('aria-expanded', 'false');
+  ref.addEventListener('click', function () {
+    var open = note.classList.toggle('open');
+    ref.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  note.parentNode.insertBefore(ref, note);
+});
 
 // KaTeX auto-render
 if (typeof renderMathInElement !== 'undefined') {

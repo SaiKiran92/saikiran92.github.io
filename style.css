@@ -91,7 +91,7 @@ nav {
 /* Post page: sidebar TOC + main content */
 .post-layout {
   display: flex;
-  max-width: 1080px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 5rem;
   gap: 2.5rem;
@@ -101,7 +101,7 @@ nav {
 .post-main {
   flex: 1;
   min-width: 0;
-  max-width: var(--max);
+  max-width: 880px; /* text column + room for margin notes */
 }
 
 .toc-sidebar {
@@ -124,8 +124,9 @@ nav {
 
 .toc-sidebar ul { list-style: none; padding: 0; }
 .toc-sidebar li { margin: 0.35rem 0; }
-.toc-sidebar a { color: var(--muted); text-decoration: none; font-size: 0.82rem; line-height: 1.5; display: block; }
+.toc-sidebar a { color: var(--muted); text-decoration: none; font-size: 0.82rem; line-height: 1.5; display: block; border-left: 2px solid transparent; padding-left: 0.6rem; }
 .toc-sidebar a:hover { color: var(--accent); }
+.toc-sidebar a.active { color: var(--accent); font-weight: 600; border-left-color: var(--accent); }
 
 /* On wide screens: show sidebar, hide mobile TOC */
 @media (min-width: 1080px) {
@@ -183,6 +184,7 @@ nav {
   .toc-mobile-panel li { margin: 0.35rem 0; }
   .toc-mobile-panel a { color: var(--muted); text-decoration: none; display: block; line-height: 1.5; }
   .toc-mobile-panel a:hover { color: var(--accent); }
+  .toc-mobile-panel a.active { color: var(--accent); font-weight: 600; }
 }
 
 .content h1 {
@@ -195,18 +197,20 @@ nav {
 
 /* Post article styles */
 .post-header { margin-bottom: 2rem; }
-.post-title { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.6rem; letter-spacing: -0.02em; }
+.post-title { font-family: "Source Serif 4", Charter, "Bitstream Charter", Georgia, serif; font-size: 2.3rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.6rem; letter-spacing: -0.01em; }
 .post-meta { font-size: 0.85rem; color: var(--muted); }
 
+/* Reading text: 18px book serif, about 70 characters a line */
 .post-body {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1rem;
-  line-height: 1.85;
+  font-family: "Source Serif 4", Charter, "Bitstream Charter", Georgia, serif;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  max-width: 34em;
 }
 .post-body p { margin-bottom: 1.2rem; }
 .post-body h2 {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   font-weight: 700;
   margin: 2.5rem 0 0.75rem;
   scroll-margin-top: 80px;
@@ -214,27 +218,82 @@ nav {
 }
 .post-body h3 {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 700;
   margin: 1.8rem 0 0.6rem;
   scroll-margin-top: 80px;
   color: var(--fg);
 }
+/* Theorem / problem boxes: tinted, full-contrast text.
+   Add data-label="Theorem" (or "Lemma", ...) to a .theorem div to show a small label. */
 .post-body .theorem,
 .post-body .problem-statement {
   border-left: 3px solid var(--accent);
-  padding: 0.8rem 1rem;
+  background: var(--tag-bg);
+  border-radius: 0 6px 6px 0;
+  padding: 0.9rem 1.1rem;
   margin: 1.5rem 0;
 }
-.post-body .theorem {
-  font-style: italic;
+.post-body .theorem[data-label]::before {
+  content: attr(data-label);
+  display: block;
+  font: 600 0.72rem/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+.post-body ol, .post-body ul { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+.post-body ol li, .post-body ul li { margin-bottom: 0.4rem; }
+
+/* Equations: slightly smaller than KaTeX's default, and long ones scroll on their own */
+.post-body .katex { font-size: 1.1em; }
+.post-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+
+/* Link on hover beside section headings (added by main.js) */
+.post-body .heading-anchor { margin-left: 0.4rem; color: var(--muted); font-weight: 400; text-decoration: none; opacity: 0; }
+.post-body h2:hover .heading-anchor,
+.post-body h3:hover .heading-anchor,
+.post-body .heading-anchor:focus { opacity: 1; }
+.post-body .heading-anchor:hover { color: var(--accent); text-decoration: none; }
+
+/* Margin notes: <span class="sidenote">...</span> inside a paragraph.
+   main.js numbers them; wide screens show them in the right margin, narrow screens on tap. */
+.post-body .sidenote-ref {
+  font: 600 0.7em/0 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  vertical-align: super;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0 0.1em;
+  cursor: pointer;
+}
+.post-body .sidenote {
+  display: none;
+  font: 0.8rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   color: var(--muted);
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--border);
 }
-.post-body .problem-statement {
-  font-size: 0.93rem;
+.post-body .sidenote.open { display: block; }
+.post-body .sidenote-num { color: var(--accent); font-weight: 600; margin-right: 0.35em; }
+@media (min-width: 1200px) {
+  .post-body .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    width: 220px;
+    margin: 0.3rem -250px 0.8rem 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .post-body .sidenote-ref { cursor: default; }
 }
-.post-body ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
-.post-body ol li { margin-bottom: 0.4rem; }
+@media (max-width: 500px) {
+  .post-body { font-size: 1.13rem; }
+  .post-title { font-size: 1.8rem; }
+}
 .post-body a { color: var(--accent); text-decoration: none; }
 .post-body a:hover { text-decoration: underline; }
 .post-body strong { font-weight: 700; }
@@ -242,11 +301,11 @@ nav {
 .post-body img { max-width: 540px; width: 100%; height: auto; display: block; margin: 1.5rem auto; }
 .post-body .caption { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: -1rem; margin-bottom: 1.5rem; }
 
-.share-links { display: flex; justify-content: center; gap: 0.6rem; margin-top: 2.5rem; padding: 1.2rem; background: var(--tag-bg); border-radius: 8px; }
-.share-links a, .share-links button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: var(--bg); border-radius: 8px; color: var(--muted); text-decoration: none; border: 1px solid var(--border); cursor: pointer; }
-.share-links a:hover, .share-links button:hover { color: var(--accent); border-color: var(--accent); }
-.share-links a svg { width: 20px; height: 20px; fill: currentColor; }
-.share-links button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; }
+.share-line { margin-top: 1.5rem; font: 0.85rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--muted); }
+.post-body .share-line a,
+.share-line button { color: var(--muted); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+.post-body .share-line a:hover,
+.share-line button:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
 .post-nav {
   display: flex;
