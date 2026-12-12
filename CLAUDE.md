@@ -49,6 +49,8 @@ Generated files (`index.html`, `posts.html`, `projects.html`, `index.json`, and 
 
 - **`meta.yaml`** — title, dates, description/summary, tags, `toc` (list of `{id, label}` entries rendered as the Contents sidebar — only include entries for headings that should appear there), and `search_content` for Fuse.js
 - **`content.html`** — the post body. `<h2>` = top-level section, add a matching `toc` entry. `<h3>` = sub-subheading (e.g. numbered steps within a section) — do **not** add these to `toc`.
+  - Highlighted statements: `<div class="theorem">…</div>` (tinted box). Add `data-label="Theorem"` (or `Lemma`, `Guess`, …) to show a small label above it. `<div class="problem-statement">` is the same box for puzzle statements.
+  - Margin notes: put `<span class="sidenote">…</span>` inside a paragraph, right after the word it refers to. `main.js` numbers them; on screens 1200px and wider they sit in the right margin, on narrower screens readers tap the number to open them.
 
 ### Generated output (git-ignored, built in CI)
 
@@ -57,14 +59,14 @@ Generated files (`index.html`, `posts.html`, `projects.html`, `index.json`, and 
 ### Shared assets
 
 - **`style.css`** — all shared styles; CSS custom properties including `--accent` (#c8612a amber)
-- **`main.js`** — nav injection, theme toggle, share links, reading time, KaTeX render
+- **`main.js`** — nav injection, theme toggle, share links, Contents highlighting, heading links, margin-note numbering, KaTeX render
 
 ### Shared conventions
 
 - CSS custom properties: `--bg`, `--fg`, `--muted`, `--border`, `--tag-bg`, `--accent`, `--max` (760px)
 - Responsive grid: 120px date column + content, collapses at ≤500px via `@media`
 - Sticky `<nav>` at top; nav links: Home | Posts | Projects
-- System font stack for UI; Georgia serif for post body text
+- System font stack for UI; Source Serif 4 (Google Fonts, linked from `post.html`) for post titles and body text, 18px, column capped at 34em (about 70 characters a line)
 
 ### Adding a blog post
 
