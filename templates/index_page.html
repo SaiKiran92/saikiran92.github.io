@@ -2,6 +2,10 @@
 
 {% block title %}Sai Kiran Mayakuntla{% endblock %}
 
+{% block meta %}
+  <meta name="description" content="Sai Kiran Mayakuntla: quant on the Counterparty Risk Strats team at Morgan Stanley, Mumbai. Writing on stochastic calculus, derivative pricing and risk." />
+{% endblock %}
+
 {% block extra_style %}
   <style>
     .hero {
@@ -86,6 +90,29 @@
     .entry-role { font-weight: 600; }
     .entry-org { color: var(--muted); font-size: 0.82rem; margin-top: 0.1rem; }
     .entry-desc { font-size: 0.82rem; margin-top: 0.3rem; }
+    .entry-points {
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin: 0.35rem 0 0 1.1rem;
+    }
+    .entry-points li + li { margin-top: 0.2rem; }
+
+    .highlights { list-style: disc; margin-left: 1.1rem; font-size: 0.88rem; line-height: 1.6; }
+    .highlights li + li { margin-top: 0.25rem; }
+
+    .recent { list-style: none; }
+    .recent li {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 0 1.2rem;
+      padding: 0.45rem 0;
+      font-size: 0.88rem;
+      align-items: baseline;
+    }
+    .recent a { color: var(--fg); text-decoration: none; }
+    .recent a:hover { color: var(--accent); }
+    .see-all { display: inline-block; margin-top: 0.6rem; font-size: 0.82rem; color: var(--accent); text-decoration: none; }
+    .see-all:hover { text-decoration: underline; }
 
     .skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
     .skill-tag {
@@ -98,7 +125,7 @@
     }
 
     @media (max-width: 500px) {
-      .entry { grid-template-columns: 1fr; gap: 0.1rem; }
+      .entry, .recent li { grid-template-columns: 1fr; gap: 0.1rem; }
     }
   </style>
 {% endblock %}
@@ -106,9 +133,12 @@
 {% block content %}
   <div class="hero">
     <div class="hero-name">Sai Kiran Mayakuntla</div>
-    <div class="hero-role">Quantitative Analyst &middot; Model Risk Management &middot; Wells Fargo</div>
+    <div class="hero-role">Counterparty Risk Strats &middot; Morgan Stanley &middot; Mumbai</div>
     <div class="hero-bio">
-      <p>I write about quantitative finance from a risk management perspective.</p>
+      <p>I'm a quant on Morgan Stanley's Counterparty Risk Strats team (IED QR) in Mumbai, which I joined in September 2026.</p>
+      <p>Before that I spent nearly four years in model risk management at Wells Fargo and Barclays, validating counterparty credit risk models (XVA and potential future exposure), market risk models (VaR) and derivative pricing models.</p>
+      <p>I came to finance from research: a PhD at the Indian Institute of Science and a postdoc at Universidad de Chile, both on modelling road traffic networks.</p>
+      <p>Here I write about <a href="/posts.html">quantitative finance</a> (stochastic calculus, derivative pricing and risk), along with the occasional Jane Street puzzle.</p>
     </div>
     <div class="hero-links">
       <a href="https://linkedin.com/in/saikiranm92" target="_blank" rel="noopener">
@@ -134,27 +164,57 @@
       <div class="cv-heading">Experience</div>
       <ul class="entries">
         <li class="entry">
-          <span class="entry-period">2025 – present</span>
+          <span class="entry-period">Sep 2026 – present</span>
           <div>
-            <div class="entry-role">Assistant Vice President</div>
-            <div class="entry-org">Wells Fargo, Hyderabad</div>
-            <div class="entry-desc">Model Risk Management – Counterparty Risk</div>
+            <div class="entry-role">Counterparty Risk Strats</div>
+            <div class="entry-org">Morgan Stanley, Mumbai</div>
+            <div class="entry-desc">IED QR &ndash; Counterparty Risk Strats team</div>
           </div>
         </li>
         <li class="entry">
-          <span class="entry-period">2022 – 2025</span>
+          <span class="entry-period">2025 – 2026</span>
+          <div>
+            <div class="entry-role">Assistant Vice President</div>
+            <div class="entry-org">Wells Fargo, Hyderabad</div>
+            <div class="entry-desc">Model Risk Management &ndash; Counterparty Credit Risk and Pricing models</div>
+            <ul class="entry-points">
+              <li>Model risk assessment of XVA (credit and debit valuation adjustment) and potential future exposure models: conceptual soundness, performance testing, implementation and regulatory compliance.</li>
+              <li>End-to-end validation of a Bermudan callable bond pricing model.</li>
+              <li>Independent benchmarking, sensitivity and convergence testing in Python.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="entry">
+          <span class="entry-period">2022 – 2024</span>
           <div>
             <div class="entry-role">Assistant Manager</div>
             <div class="entry-org">Barclays, Noida</div>
-            <div class="entry-desc">Model Risk Management – Traded Risk (Market &amp; Counterparty Risk)</div>
+            <div class="entry-desc">Traded Model Risk &ndash; Market Risk and Counterparty Credit Risk models</div>
+            <ul class="entry-points">
+              <li>Methodology reviews, input data quality checks and regulatory compliance reviews of counterparty credit risk and market risk models.</li>
+              <li>Initial validation of an agency MBS exposure model feeding the counterparty credit risk engine, and validation of changes to the VaR model.</li>
+              <li>Independent benchmark testing and outcomes analysis in Python.</li>
+            </ul>
           </div>
         </li>
         <li class="entry">
           <span class="entry-period">2021 – 2022</span>
           <div>
-            <div class="entry-role">Postdoctoral Fellow</div>
+            <div class="entry-role">Postdoctoral Researcher</div>
             <div class="entry-org">Universidad de Chile, Santiago</div>
-            <div class="entry-desc">Transportation Networks Analysis</div>
+            <div class="entry-desc">Transportation networks analysis</div>
+            <ul class="entry-points">
+              <li>Game-theoretic (Nash equilibrium) route choice models for road networks.</li>
+              <li>A Julia codebase to simulate city-scale traffic networks with custom optimization algorithms.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="entry">
+          <span class="entry-period">2019 – 2021</span>
+          <div>
+            <div class="entry-role">Research &amp; Consulting</div>
+            <div class="entry-org">Fluentem India, Bengaluru &middot; Indian Institute of Science, Bengaluru</div>
+            <div class="entry-desc">Traffic micro-simulation software in Julia (technical consultant); simulation study of how utility works affect Bengaluru road traffic (senior research fellow).</div>
           </div>
         </li>
       </ul>
@@ -166,8 +226,9 @@
         <li class="entry">
           <span class="entry-period">2013 – 2019</span>
           <div>
-            <div class="entry-role">PhD + M.Sc., Civil Engineering</div>
+            <div class="entry-role">PhD + M.Sc. (Engg), Civil Engineering</div>
             <div class="entry-org">Indian Institute of Science, Bengaluru</div>
+            <div class="entry-desc">Thesis: Macroscopic modelling of heterogeneous, disordered road traffic flow</div>
           </div>
         </li>
         <li class="entry">
@@ -181,16 +242,44 @@
     </div>
 
     <div class="cv-section">
+      <div class="cv-heading">Highlights</div>
+      <ul class="highlights">
+        <li>Passed FRM Part 1 (GARP), with top-quartile scores in all four subject areas.</li>
+        <li>Eight peer-reviewed papers in transportation engineering, in journals including <em>Transportation Research Part D</em> and <em>Journal of Transportation Engineering, Part A</em>.</li>
+      </ul>
+    </div>
+
+    <div class="cv-section">
       <div class="cv-heading">Skills</div>
       <div class="skill-tags">
-        <span class="skill-tag">Stochastic calculus</span>
+        <span class="skill-tag">Counterparty credit risk</span>
+        <span class="skill-tag">XVA &amp; PFE</span>
+        <span class="skill-tag">Market risk</span>
         <span class="skill-tag">Derivative pricing</span>
+        <span class="skill-tag">Stochastic calculus</span>
         <span class="skill-tag">Model risk</span>
         <span class="skill-tag">Basel III</span>
         <span class="skill-tag">FRTB</span>
         <span class="skill-tag">SR 11-7</span>
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">Julia</span>
       </div>
     </div>
+
+    {% if recent_posts %}
+    <div class="cv-section">
+      <div class="cv-heading">Recent writing</div>
+      <ul class="recent">
+        {% for post in recent_posts %}
+        <li>
+          <span class="entry-period">{{ post.date }}</span>
+          <a href="{{ post.permalink }}">{{ post.title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      <a class="see-all" href="/posts.html">All posts &rarr;</a>
+    </div>
+    {% endif %}
 
   </div>
 {% endblock %}
