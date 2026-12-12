@@ -9,10 +9,26 @@ env = Environment(loader=FileSystemLoader(os.path.join(SITE_ROOT, "templates")),
 env.globals["year"] = datetime.now().year
 
 def compute_reading_time(html):
-    # Strip HTML tags, keeping all text content (including math notation)
-    text = re.sub(r'<[^>]+>', ' ', html)
+    # Strip embedded images and HTML tags, keeping all text content (including math notation)
+    text = re.sub(r'data:[^"\']+', ' ', html)
+    text = re.sub(r'<[^>]+>', ' ', text)
     words = len(text.split())
     return max(1, math.ceil(words / 200))
+
+def notebook_to_html(path):
+    """Render a notebook's cells and saved outputs (it is not re-run) as an HTML fragment."""
+    import nbformat
+    from nbconvert import HTMLExporter
+    exporter = HTMLExporter(template_name="basic")
+    exporter.exclude_input_prompt = True
+    exporter.exclude_output_prompt = True
+    body, _ = exporter.from_notebook_node(nbformat.read(path, as_version=4))
+    # Drop the pilcrow anchor links nbconvert adds to headings
+    return re.sub(r'<a class="anchor-link"[^>]*>.*?</a>', '', body)
+
+def toc_from_html(html):
+    return [{"id": m.group(1), "label": re.sub(r'<[^>]+>', '', m.group(2)).strip()}
+            for m in re.finditer(r'<h2 id="([^"]+)"[^>]*>(.*?)</h2>', html, re.S)]
 
 def load_posts():
     posts = []
@@ -20,12 +36,21 @@ def load_posts():
     for slug in os.listdir(posts_dir):
         meta_path = os.path.join(posts_dir, slug, "meta.yaml")
         content_path = os.path.join(posts_dir, slug, "content.html")
-        if not os.path.exists(meta_path) or not os.path.exists(content_path):
+        notebook_path = os.path.join(posts_dir, slug, "notebook.ipynb")
+        if not os.path.exists(meta_path):
             continue
         with open(meta_path, encoding="utf-8") as f:
             meta = yaml.safe_load(f)
-        with open(content_path, encoding="utf-8") as f:
-            content = f.read()
+        if os.path.exists(content_path):
+            with open(content_path, encoding="utf-8") as f:
+                content = f.read()
+        elif os.path.exists(notebook_path):
+            content = notebook_to_html(notebook_path)
+            if not meta.get("toc"):
+                meta["toc"] = toc_from_html(content)
+            meta["notebook"] = f"posts/{slug}/notebook.ipynb"
+        else:
+            continue
         meta["slug"] = slug
         meta["permalink"] = f"/posts/{slug}/"
         meta["content"] = content

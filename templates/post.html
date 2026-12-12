@@ -50,7 +50,18 @@
 
       <div class="post-body">
 
+        {% if post.notebook %}
+        <div class="nb-links">
+          <a href="https://colab.research.google.com/github/SaiKiran92/saikiran92.github.io/blob/main/{{ post.notebook }}">Open in Colab</a>
+          <a href="https://mybinder.org/v2/gh/SaiKiran92/saikiran92.github.io/main?labpath={{ post.notebook }}">Launch on Binder</a>
+          <a href="/{{ post.notebook }}" download>Download notebook</a>
+        </div>
+        <div class="nb">
         {{ content | safe }}
+        </div>
+        {%- else -%}
+        {{ content | safe }}
+        {%- endif %}
 
         <nav class="post-nav">
           {% if post.prev %}
