@@ -98,7 +98,8 @@ if __name__ == "__main__":
     build_posts(posts)
     build_posts_list(posts)
     build_index_json(posts)
-    build_page("index_page.html", "index.html", recent_posts=list(reversed(posts))[:3])
+    build_page("index_page.html", "index.html", recent_posts=list(reversed(posts))[:3],
+               post_count=len(posts))
     if os.path.exists(os.path.join(SITE_ROOT, "templates", "projects_page.html")):
         build_page("projects_page.html", "projects.html")
     print("Done.")
